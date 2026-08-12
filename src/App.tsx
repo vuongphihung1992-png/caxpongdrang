@@ -5,6 +5,7 @@ import { MOCK_PROCEDURES, MOCK_HOTLINES } from './data/mockData';
 
 import { Header } from './components/Header';
 import { Banner } from './components/Banner';
+import { SearchBar } from './components/SearchBar';
 import { QuickActions } from './components/QuickActions';
 import { AnnouncementsSection } from './components/AnnouncementsSection';
 import { NewsSection } from './components/NewsSection';
@@ -20,12 +21,15 @@ import { AboutModal } from './components/AboutModal';
 import { SearchModal } from './components/SearchModal';
 import { ProceduresModal } from './components/ProceduresModal';
 import { HistoryModal } from './components/HistoryModal';
+import { HamletOfficersModal } from './components/HamletOfficersModal';
+import { AnnouncementsModal } from './components/AnnouncementsModal';
 
 import { AdminDashboard } from './components/admin/AdminDashboard';
 import { AdminLoginModal } from './components/admin/AdminLoginModal';
 
 // PWA Utilities
 import { PWAInstallPrompt } from './components/PWAInstallPrompt';
+import { AIChatbox } from './components/AIChatbox';
 import { OfflineIndicator } from './components/OfflineIndicator';
 
 export default function App() {
@@ -84,6 +88,11 @@ export default function App() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
+  const handleCloseModal = () => {
+    setActiveModal(null);
+    setActiveTab('home');
+  };
+
   const handleTabChange = (tab: TabType) => {
     if (tab === 'admin') {
       setShowAdminLogin(true);
@@ -91,7 +100,10 @@ export default function App() {
     }
 
     setActiveTab(tab);
-    if (tab === 'notifications') {
+    if (tab === 'home') {
+      setActiveModal(null);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (tab === 'notifications') {
       setActiveModal('announcements_list');
     } else if (tab === 'report') {
       setActiveModal('report');
@@ -107,7 +119,7 @@ export default function App() {
   const handleCreateReport = async (newReportData: Omit<SecurityReport, 'id' | 'receiptCode' | 'createdAt' | 'status'>) => {
     const created = await dataService.addReport(newReportData);
     await loadAllData();
-    setActiveModal(null);
+    handleCloseModal();
     addToast(
       'success',
       'Gửi phản ánh thành công!',
@@ -118,7 +130,7 @@ export default function App() {
   const handleCreateAppointment = async (newApptData: Omit<Appointment, 'id' | 'bookingCode' | 'createdAt' | 'status'>) => {
     const created = await dataService.addAppointment(newApptData);
     await loadAllData();
-    setActiveModal(null);
+    handleCloseModal();
     addToast(
       'success',
       'Đăng ký lịch làm việc thành công!',
@@ -162,10 +174,20 @@ export default function App() {
           onOpenReport={() => setActiveModal('report')}
         />
 
+        {/* 2.5. Content Search Bar (Tin tức, Thông báo, Thủ tục) */}
+        <SearchBar
+          announcements={announcementsList}
+          news={newsList}
+          procedures={MOCK_PROCEDURES}
+          faqs={faqList}
+          onOpenModal={(type) => setActiveModal(type)}
+        />
+
         {/* 3. Quick Actions */}
         <QuickActions
           onOpenModal={(type) => setActiveModal(type)}
           unreadAnnouncements={announcementsList.filter((a) => a.isNew).length}
+          announcements={announcementsList}
         />
 
         {/* 4. Announcements / Bulletins */}
@@ -189,7 +211,7 @@ export default function App() {
             Địa chỉ: {contactInfo?.address || 'Thôn 3, Xã Pơng Drang, Tỉnh Đắk Lắk'}
           </p>
           <p className="text-slate-500">
-            Hotline Trực ban: <span className="font-bold text-red-700">{contactInfo?.hotlinePhone || '0262 3876 113'}</span> • Email: {contactInfo?.email || 'conganxapongdrang@daklak.gov.vn'}
+            Trực ban Công an xã: <span className="font-bold text-red-700">02623539777</span> • Trực ban Hình sự: <span className="font-bold text-red-700">02623608839</span>
           </p>
           <div className="pt-2">
             <button
@@ -215,6 +237,13 @@ export default function App() {
       {/* Toast Notification Container */}
       <Toast toasts={toasts} onClose={removeToast} />
 
+      {/* Floating Draggable AI Chatbox */}
+      <AIChatbox
+        onOpenReport={() => setActiveModal('report')}
+        onOpenHotline={() => setActiveModal('hotline')}
+        onOpenProcedures={() => setActiveModal('procedures')}
+      />
+
       {/* Admin Passcode Modal */}
       {showAdminLogin && (
         <AdminLoginModal
@@ -229,36 +258,37 @@ export default function App() {
       {/* Render Active Public Modals */}
       {activeModal === 'report' && (
         <SecurityReportModal
-          onClose={() => setActiveModal(null)}
+          onClose={handleCloseModal}
           onSubmit={handleCreateReport}
         />
       )}
 
       {activeModal === 'appointment' && (
         <AppointmentModal
-          onClose={() => setActiveModal(null)}
+          onClose={handleCloseModal}
           onSubmit={handleCreateAppointment}
         />
       )}
 
       {activeModal === 'hotline' && (
         <HotlineModal
+          isOpen={true}
           hotlines={MOCK_HOTLINES}
-          onClose={() => setActiveModal(null)}
+          onClose={handleCloseModal}
         />
       )}
 
       {activeModal === 'faq' && (
         <FAQModal
           faqs={faqList}
-          onClose={() => setActiveModal(null)}
+          onClose={handleCloseModal}
         />
       )}
 
       {activeModal === 'about' && (
         <AboutModal
           isOpen={true}
-          onClose={() => setActiveModal(null)}
+          onClose={handleCloseModal}
         />
       )}
 
@@ -267,14 +297,16 @@ export default function App() {
           procedures={MOCK_PROCEDURES}
           announcements={announcementsList}
           news={newsList}
-          onClose={() => setActiveModal(null)}
+          onClose={handleCloseModal}
         />
       )}
 
       {activeModal === 'procedures' && (
         <ProceduresModal
+          isOpen={true}
           procedures={MOCK_PROCEDURES}
-          onClose={() => setActiveModal(null)}
+          onClose={handleCloseModal}
+          onOpenAppointment={() => setActiveModal('appointment')}
         />
       )}
 
@@ -282,17 +314,18 @@ export default function App() {
         <HistoryModal
           reports={reports}
           appointments={appointments}
-          onClose={() => setActiveModal(null)}
+          onClose={handleCloseModal}
         />
       )}
 
       {activeModal === 'announcements_list' && (
-        <SearchModal
-          procedures={MOCK_PROCEDURES}
+        <AnnouncementsModal
+          isOpen={true}
           announcements={announcementsList}
-          news={newsList}
-          initialCategory="Thông báo"
-          onClose={() => setActiveModal(null)}
+          onClose={handleCloseModal}
+          onOpenReport={() => setActiveModal('report')}
+          onOpenAppointment={() => setActiveModal('appointment')}
+          onOpenHotline={() => setActiveModal('hotline')}
         />
       )}
 
@@ -302,21 +335,28 @@ export default function App() {
           announcements={announcementsList}
           news={newsList}
           initialCategory="Tin tức"
-          onClose={() => setActiveModal(null)}
+          onClose={handleCloseModal}
         />
       )}
 
       {activeModal === 'messages' && (
-        <SecurityReportModal
-          onClose={() => setActiveModal(null)}
-          onSubmit={handleCreateReport}
+        <HotlineModal
+          isOpen={true}
+          hotlines={MOCK_HOTLINES}
+          onClose={handleCloseModal}
         />
       )}
 
       {activeModal === 'map' && (
         <AboutModal
           isOpen={true}
-          onClose={() => setActiveModal(null)}
+          onClose={handleCloseModal}
+        />
+      )}
+
+      {activeModal === 'officers' && (
+        <HamletOfficersModal
+          onClose={handleCloseModal}
         />
       )}
     </div>

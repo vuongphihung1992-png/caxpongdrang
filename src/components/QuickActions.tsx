@@ -13,39 +13,51 @@ import {
   Bell,
   MapPin,
   Megaphone,
-  ChevronRight
+  ChevronRight,
+  UserCheck
 } from 'lucide-react';
-import { ModalType } from '../types';
+import { Announcement, ModalType } from '../types';
 
 interface QuickActionsProps {
   onOpenModal: (type: ModalType) => void;
   unreadAnnouncements?: number;
+  announcements?: Announcement[];
 }
 
 export const QuickActions: React.FC<QuickActionsProps> = ({
   onOpenModal,
   unreadAnnouncements = 2,
+  announcements = [],
 }) => {
-  // Top 3 Quick Actions
+  const latestAnnouncement = announcements.length > 0 ? announcements[0] : null;
+  // Top Quick Actions
   const topQuickActions = [
     {
       id: 'news',
       title: 'Tin tức - Hoạt động',
-      icon: <Newspaper className="w-6 h-6 text-red-800" />,
+      icon: <Newspaper className="w-5 sm:w-6 h-5 sm:h-6 text-red-800" />,
       modalType: 'news_list' as ModalType,
       bgColor: 'bg-red-50/80 hover:bg-red-100/90 border-red-200/80 text-red-950',
     },
     {
+      id: 'officers',
+      title: 'Cán bộ quản lý địa bàn',
+      icon: <UserCheck className="w-5 sm:w-6 h-5 sm:h-6 text-emerald-800" />,
+      modalType: 'officers' as ModalType,
+      bgColor: 'bg-emerald-50/90 hover:bg-emerald-100 border-emerald-300/80 text-emerald-950 font-bold',
+      badge: '12 Thôn'
+    },
+    {
       id: 'about',
       title: 'Giới thiệu đơn vị',
-      icon: <Info className="w-6 h-6 text-amber-700" />,
+      icon: <Info className="w-5 sm:w-6 h-5 sm:h-6 text-amber-700" />,
       modalType: 'about' as ModalType,
       bgColor: 'bg-amber-50/80 hover:bg-amber-100/90 border-amber-200/80 text-amber-950',
     },
     {
       id: 'messages',
       title: 'Hỗ trợ & Liên hệ',
-      icon: <MessageSquare className="w-6 h-6 text-blue-700" />,
+      icon: <MessageSquare className="w-5 sm:w-6 h-5 sm:h-6 text-blue-700" />,
       modalType: 'messages' as ModalType,
       bgColor: 'bg-blue-50/80 hover:bg-blue-100/90 border-blue-200/80 text-blue-950',
     },
@@ -131,19 +143,24 @@ export const QuickActions: React.FC<QuickActionsProps> = ({
 
   return (
     <div className="max-w-md sm:max-w-2xl mx-auto px-3.5 py-2.5 space-y-3.5">
-      {/* 1. TOP 3 HIGHLIGHT ACTIONS */}
+      {/* 1. TOP HIGHLIGHT ACTIONS */}
       <section>
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
           {topQuickActions.map((item) => (
             <button
               key={item.id}
               onClick={() => onOpenModal(item.modalType)}
-              className={`flex flex-col items-center justify-center p-3 rounded-2xl border shadow-2xs transition-all active:scale-95 group min-h-[96px] ${item.bgColor}`}
+              className={`relative flex flex-col items-center justify-center p-2.5 sm:p-3 rounded-2xl border shadow-2xs transition-all active:scale-95 group min-h-[96px] ${item.bgColor}`}
             >
+              {item.badge && (
+                <span className="absolute -top-1.5 -right-1 px-1.5 py-0.5 rounded-full text-[9px] font-black bg-emerald-700 text-white shadow-2xs">
+                  {item.badge}
+                </span>
+              )}
               <div className="p-2 rounded-xl bg-white shadow-2xs group-hover:scale-105 transition-transform">
                 {item.icon}
               </div>
-              <span className="text-xs font-bold text-slate-900 mt-2 text-center leading-tight">
+              <span className="text-[11px] sm:text-xs font-bold text-slate-900 mt-2 text-center leading-tight line-clamp-2">
                 {item.title}
               </span>
             </button>
@@ -155,25 +172,28 @@ export const QuickActions: React.FC<QuickActionsProps> = ({
       <section>
         <div 
           onClick={() => onOpenModal('announcements_list')}
-          className="p-3 bg-red-950 text-white rounded-2xl shadow-xs border border-amber-500/30 flex items-center justify-between gap-3 cursor-pointer hover:bg-red-900 transition-all active:scale-[0.99]"
+          className="p-3 bg-red-950 text-white rounded-2xl shadow-xs border border-amber-500/30 flex items-center justify-between gap-3 cursor-pointer hover:bg-red-900 transition-all active:scale-[0.99] group"
+          title="Bấm để mở Trang Thông báo đầy đủ Công an xã Pơng Drang"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="p-2 bg-amber-400 text-red-950 rounded-xl font-bold shrink-0">
-              <Megaphone className="w-4 h-4" />
+            <div className="p-2 bg-amber-400 text-red-950 rounded-xl font-bold shrink-0 group-hover:scale-105 transition-transform">
+              <Megaphone className="w-4 h-4 text-red-950 animate-pulse" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-[10px] font-extrabold uppercase text-amber-300 bg-red-900/80 px-1.5 py-0.5 rounded border border-amber-400/30">
                   THÔNG BÁO MỚI
                 </span>
-                <span className="text-[11px] text-red-200 font-medium truncate">Cảnh báo an ninh trật tự</span>
+                <span className="text-[11px] text-red-200 font-medium truncate">
+                  {latestAnnouncement ? latestAnnouncement.category : 'Cảnh báo an ninh trật tự'}
+                </span>
               </div>
               <p className="text-xs font-bold text-amber-100 truncate mt-0.5">
-                Khuyến cáo người dân cảnh giác phòng chống lừa đảo qua mạng
+                {latestAnnouncement ? latestAnnouncement.title : 'Khuyến cáo người dân cảnh giác phòng chống lừa đảo qua mạng'}
               </p>
             </div>
           </div>
-          <ChevronRight className="w-5 h-5 text-amber-300 shrink-0" />
+          <ChevronRight className="w-5 h-5 text-amber-300 shrink-0 group-hover:translate-x-1 transition-transform" />
         </div>
       </section>
 

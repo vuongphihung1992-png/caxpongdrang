@@ -14,6 +14,7 @@ export type ModalType =
   | 'history'
   | 'messages'
   | 'map'
+  | 'officers'
   | 'admin_login';
 
 export type AdminTab = 
@@ -25,7 +26,8 @@ export type AdminTab =
   | 'faqs' 
   | 'contact' 
   | 'banners' 
-  | 'settings';
+  | 'settings'
+  | 'officers';
 
 export interface Announcement {
   id: string;
@@ -142,5 +144,17 @@ export interface SiteSettings {
   allowPublicReports: boolean;
   allowOnlineAppointments: boolean;
   maintenanceMode: boolean;
+}
+
+export interface HamletOfficer {
+  id: string;
+  hamletId: string; // '1' -> '12'
+  hamletName: string; // 'Thôn 1' -> 'Thôn 12'
+  fullName: string;
+  rank: string; // 'Đại úy', 'Thiếu tá', 'Trung úy', etc.
+  position: string; // 'Cảnh sát khu vực', 'Cán bộ phụ trách địa bàn', etc.
+  phone: string;
+  avatarUrl: string;
+  notes?: string;
 }
 

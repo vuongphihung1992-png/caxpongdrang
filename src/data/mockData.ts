@@ -1,4 +1,154 @@
-import { Announcement, NewsItem, Procedure, FAQItem, HotlineNumber } from '../types';
+import { Announcement, NewsItem, Procedure, FAQItem, HotlineNumber, HamletOfficer } from '../types';
+
+export const HAMLETS = [
+  { id: '1', name: 'Thôn 1' },
+  { id: '2', name: 'Thôn 2' },
+  { id: '3', name: 'Thôn 3' },
+  { id: '4', name: 'Thôn 4' },
+  { id: '5', name: 'Thôn 5' },
+  { id: '6', name: 'Thôn 6' },
+  { id: '7', name: 'Thôn 7' },
+  { id: '8', name: 'Thôn 8' },
+  { id: '9', name: 'Thôn Ea Nur' },
+  { id: '10', name: 'Thôn Ea Tút' },
+  { id: '11', name: 'Thôn Cư Blang' },
+  { id: '12', name: 'Thôn Tâng Mai' },
+];
+
+export const MOCK_HAMLET_OFFICERS: HamletOfficer[] = [
+  {
+    id: 'off-1',
+    hamletId: '1',
+    hamletName: 'Thôn 1',
+    fullName: 'Nguyễn Văn An',
+    rank: 'Đại úy CAND',
+    position: 'Cảnh sát khu vực phụ trách Thôn 1',
+    phone: '0988.123.451',
+    avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+    notes: 'Trực ban khu vực Thôn 1, hỗ trợ công tác Cư trú & VNeID'
+  },
+  {
+    id: 'off-2',
+    hamletId: '2',
+    hamletName: 'Thôn 2',
+    fullName: 'Trần Quốc Bảo',
+    rank: 'Thiếu tá CAND',
+    position: 'Cán bộ phụ trách địa bàn Thôn 2',
+    phone: '0912.345.672',
+    avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
+    notes: 'Phụ trách ANTT & Quản lý địa bàn Thôn 2'
+  },
+  {
+    id: 'off-3',
+    hamletId: '3',
+    hamletName: 'Thôn 3',
+    fullName: 'Lê Minh Cường',
+    rank: 'Thượng úy CAND',
+    position: 'Cảnh sát khu vực phụ trách Thôn 3',
+    phone: '0973.888.333',
+    avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
+    notes: 'Khu vực Chợ Pơng Drang & Trụ sở Công an xã'
+  },
+  {
+    id: 'off-4',
+    hamletId: '4',
+    hamletName: 'Thôn 4',
+    fullName: 'Phạm Đức Dũng',
+    rank: 'Đại úy CAND',
+    position: 'Cán bộ phụ trách Thôn 4',
+    phone: '0935.444.554',
+    avatarUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=400&q=80',
+    notes: 'Tổ trưởng tổ công tác tuần tra Thôn 4'
+  },
+  {
+    id: 'off-5',
+    hamletId: '5',
+    hamletName: 'Thôn 5',
+    fullName: 'Hoàng Thị Yến',
+    rank: 'Thượng úy CAND',
+    position: 'Cảnh sát khu vực Thôn 5',
+    phone: '0918.777.555',
+    avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80',
+    notes: 'Hỗ trợ thủ tục đăng ký cư trú & tạm trú'
+  },
+  {
+    id: 'off-6',
+    hamletId: '6',
+    hamletName: 'Thôn 6',
+    fullName: 'Vũ Hải Đăng',
+    rank: 'Trung úy CAND',
+    position: 'Cán bộ phụ trách địa bàn Thôn 6',
+    phone: '0905.666.886',
+    avatarUrl: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=400&q=80',
+    notes: 'Phụ trách tuần tra đảm bảo trật tự Thôn 6'
+  },
+  {
+    id: 'off-7',
+    hamletId: '7',
+    hamletName: 'Thôn 7',
+    fullName: 'Bùi Văn Gia',
+    rank: 'Thiếu tá CAND',
+    position: 'Cảnh sát khu vực Thôn 7',
+    phone: '0983.112.233',
+    avatarUrl: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80',
+    notes: 'Tổ trưởng tổ phong trào Toàn dân bảo vệ ANTQ'
+  },
+  {
+    id: 'off-8',
+    hamletId: '8',
+    hamletName: 'Thôn 8',
+    fullName: 'Đặng Tiến Huy',
+    rank: 'Đại úy CAND',
+    position: 'Cán bộ phụ trách địa bàn Thôn 8',
+    phone: '0944.555.777',
+    avatarUrl: 'https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?auto=format&fit=crop&w=400&q=80',
+    notes: 'Cán bộ trực tiếp giải quyết phản ánh ANTT Thôn 8'
+  },
+  {
+    id: 'off-9',
+    hamletId: '9',
+    hamletName: 'Thôn Ea Nur',
+    fullName: 'Đỗ Mạnh Hùng',
+    rank: 'Thượng úy CAND',
+    position: 'Cảnh sát khu vực Thôn Ea Nur',
+    phone: '0979.123.999',
+    avatarUrl: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=400&q=80',
+    notes: 'Phụ trách khu vực rẫy và đường liên thôn Ea Nur'
+  },
+  {
+    id: 'off-10',
+    hamletId: '10',
+    hamletName: 'Thôn Ea Tút',
+    fullName: 'Nghiêm Xuân Khải',
+    rank: 'Đại úy CAND',
+    position: 'Cán bộ phụ trách địa bàn Thôn Ea Tút',
+    phone: '0913.888.010',
+    avatarUrl: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=400&q=80',
+    notes: 'Cảnh sát phụ trách mô hình Camera an ninh Thôn Ea Tút'
+  },
+  {
+    id: 'off-11',
+    hamletId: '11',
+    hamletName: 'Thôn Cư Blang',
+    fullName: 'Ngô Tấn Long',
+    rank: 'Trung úy CAND',
+    position: 'Cảnh sát khu vực Thôn Cư Blang',
+    phone: '0989.111.011',
+    avatarUrl: 'https://images.unsplash.com/photo-1501196354995-cbb51c65aaea?auto=format&fit=crop&w=400&q=80',
+    notes: 'Tổ công tác lưu động hỗ trợ VNeID Thôn Cư Blang'
+  },
+  {
+    id: 'off-12',
+    hamletId: '12',
+    hamletName: 'Thôn Tâng Mai',
+    fullName: 'Phan Văn Minh',
+    rank: 'Thiếu tá CAND',
+    position: 'Cán bộ phụ trách địa bàn Thôn Tâng Mai',
+    phone: '0938.999.012',
+    avatarUrl: 'https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=400&q=80',
+    notes: 'Phụ trách công tác ANTT khu vực giáp ranh Thôn Tâng Mai'
+  }
+];
 
 export const MOCK_ANNOUNCEMENTS: Announcement[] = [
   {
@@ -290,22 +440,22 @@ export const MOCK_HOTLINES: HotlineNumber[] = [
   {
     id: 'hl-1',
     title: 'Trực ban Công an xã Pơng Drang',
-    number: '0262 3876 113', // Local district call prefix demo
+    number: '02623539777',
     description: 'Tiếp nhận tin báo an ninh trật tự, sự cố khẩn cấp 24/7',
     isEmergency: true
   },
   {
     id: 'hl-2',
-    title: 'Trưởng Công an xã Pơng Drang',
-    number: 'Chưa cập nhật số chính thức',
-    description: 'Đường dây nóng tiếp nhận phản ánh về thái độ phục vụ và tiêu cực',
-    isEmergency: false
+    title: 'Trực ban hình sự',
+    number: '02623608839',
+    description: 'Đường dây nóng tiếp nhận tố giác tội phạm & tin báo hình sự khẩn cấp',
+    isEmergency: true
   },
   {
     id: 'hl-3',
     title: 'Cảnh sát PCCC & CNCH (Toàn quốc)',
     number: '114',
-    description: 'Cứu hỏa, cứu hộ khẩn cấp tai nạn sự cố',
+    description: 'Cứu hỏa, cứu hộ khẩn cấp tai nạn sự cố 24/7',
     isEmergency: true
   },
   {

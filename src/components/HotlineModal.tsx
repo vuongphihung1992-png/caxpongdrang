@@ -176,10 +176,10 @@ export const HotlineModal: React.FC<HotlineModalProps> = ({
           </div>
 
           {/* Office Address & Map Card */}
-          <div className="p-4 bg-amber-50/80 border border-amber-200 rounded-2xl space-y-2.5">
+          <div className="p-4 bg-amber-50/80 border border-amber-200 rounded-2xl space-y-3">
             <h4 className="text-xs font-extrabold text-amber-950 uppercase tracking-wider flex items-center gap-1.5">
               <Building className="w-4 h-4 text-amber-700" />
-              ĐỊA CHỈ TRỤ SỞ & BẢN ĐỒ
+              ĐỊA CHỈ TRỤ SỞ & BẢN ĐỒ VỊ TRÍ
             </h4>
 
             <div className="flex items-start gap-2 text-xs text-amber-950 font-medium">
@@ -187,15 +187,27 @@ export const HotlineModal: React.FC<HotlineModalProps> = ({
               <span>{addressText}</span>
             </div>
 
-            <div className="pt-2 flex items-center gap-2">
+            {/* Embedded Map in Hotline Modal */}
+            <div className="rounded-xl overflow-hidden border border-amber-300 shadow-2xs h-48 bg-slate-200 relative">
+              <iframe
+                title="Bản đồ vị trí Công an xã Pơng Drang"
+                src="https://maps.google.com/maps?q=Cong+An+Xa+Pong+Drang,+Krong+Buk,+Dak+Lak&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                className="w-full h-full border-0"
+                loading="lazy"
+                allowFullScreen
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+
+            <div className="pt-1 flex items-center gap-2">
               <a
                 href={googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 py-2 px-3 bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold rounded-xl flex items-center justify-center gap-1.5 shadow-xs active:scale-95 transition-all"
+                className="flex-1 py-2 px-3 bg-red-700 hover:bg-red-800 text-white text-xs font-extrabold rounded-xl flex items-center justify-center gap-1.5 shadow-xs active:scale-95 transition-all"
               >
-                <MapPin className="w-4 h-4" />
-                <span>MỞ GOOGLE MAPS / CHỈ ĐƯỜNG</span>
+                <MapPin className="w-4 h-4 text-amber-300" />
+                <span>CHỈ ĐƯỜNG TRÊN GOOGLE MAPS</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>

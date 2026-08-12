@@ -1,3 +1,8 @@
+import { SITE_CONFIG } from '../config/siteConfig';
+import { ENV } from '../config/env';
+import { SupabaseReportService } from './supabaseReportService';
+import { SupabaseNewsService } from './supabaseNewsService';
+import { SupabaseAppointmentService } from './supabaseAppointmentService';
 import {
   NewsItem,
   Announcement,
@@ -7,13 +12,20 @@ import {
   ContactInfo,
   BannerItem,
   SiteSettings,
-  Procedure
+  Procedure,
+  HamletOfficer
 } from '../types';
+
+const supabaseReportService = new SupabaseReportService();
+const supabaseNewsService = new SupabaseNewsService();
+const supabaseAppointmentService = new SupabaseAppointmentService();
 import {
   MOCK_ANNOUNCEMENTS,
   MOCK_NEWS,
   MOCK_PROCEDURES,
-  MOCK_FAQS
+  MOCK_FAQS,
+  MOCK_HAMLET_OFFICERS,
+  HAMLETS
 } from '../data/mockData';
 
 // Storage Keys
@@ -25,22 +37,23 @@ const KEYS = {
   FAQS: 'cad_faqs',
   CONTACT: 'cad_contact',
   BANNERS: 'cad_banners',
-  SETTINGS: 'cad_settings'
+  SETTINGS: 'cad_settings',
+  OFFICERS: 'cad_hamlet_officers'
 };
 
-// Initial Contact Info (No hardcoded official phone numbers required by prompt, fully editable)
+// Initial Contact Info based on SITE_CONFIG
 const INITIAL_CONTACT: ContactInfo = {
-  unitName: 'CÔNG AN XÃ PƠNG DRANG',
-  unitSubtitle: 'Công an tỉnh Đắk Lắk',
-  address: 'Thôn 3, Xã Pơng Drang, Tỉnh Đắk Lắk',
-  districtProvince: 'Tỉnh Đắk Lắk',
-  hotlinePhone: '0262 3876 113',
-  dutyPhone: '0987 654 321',
-  email: 'conganxapongdrang@daklak.gov.vn',
-  googleMapsUrl: 'https://maps.google.com/?q=Cong+An+Xa+Pong+Drang',
-  workingHours: 'Thứ 2 - Thứ 6: 07h30 - 17h00 | Thứ 7: 08h00 - 11h00 | Trực ban 24/7',
-  facebookPage: 'https://facebook.com/conganxapongdrang',
-  zaloOa: 'https://zalo.me/conganxapongdrang'
+  unitName: SITE_CONFIG.organizationName,
+  unitSubtitle: SITE_CONFIG.province,
+  address: SITE_CONFIG.address,
+  districtProvince: SITE_CONFIG.province,
+  hotlinePhone: SITE_CONFIG.hotline,
+  dutyPhone: SITE_CONFIG.dutyPhone,
+  email: SITE_CONFIG.email,
+  googleMapsUrl: SITE_CONFIG.mapUrl,
+  workingHours: SITE_CONFIG.workingHours,
+  facebookPage: SITE_CONFIG.facebookUrl,
+  zaloOa: SITE_CONFIG.zaloUrl
 };
 
 // Initial Banners
@@ -220,7 +233,9 @@ export const dataService = {
 
   async addReport(report: Omit<SecurityReport, 'id' | 'receiptCode' | 'createdAt' | 'status'>): Promise<SecurityReport> {
     const list = await this.getReports();
-    const code = `PA-${Math.floor(100000 + Math.random() * 900000)}`;
+    const year = new Date().getFullYear();
+    const randomSeq = Math.floor(100000 + Math.random() * 900000);
+    const code = `PDR-${year}-${randomSeq}`;
     const newReport: SecurityReport = {
       ...report,
       id: `rep-${Date.now()}`,
@@ -260,7 +275,9 @@ export const dataService = {
 
   async addAppointment(appt: Omit<Appointment, 'id' | 'bookingCode' | 'createdAt' | 'status'>): Promise<Appointment> {
     const list = await this.getAppointments();
-    const code = `DL-${Math.floor(100000 + Math.random() * 900000)}`;
+    const year = new Date().getFullYear();
+    const randomSeq = Math.floor(100000 + Math.random() * 900000);
+    const code = `APPT-PDR-${year}-${randomSeq}`;
     const newAppt: Appointment = {
       ...appt,
       id: `appt-${Date.now()}`,
@@ -383,5 +400,90 @@ export const dataService = {
     const updated = { ...current, ...data };
     setStorage(KEYS.SETTINGS, updated);
     return updated;
+  },
+
+  // --- HAMLET OFFICERS (CÁN BỘ QUẢN LÝ 12 THÔN) ---
+  async getHamletOfficers(): Promise<HamletOfficer[]> {
+    const data = getStorage<HamletOfficer[]>(KEYS.OFFICERS, MOCK_HAMLET_OFFICERS);
+    return data.map((officer) => {
+      const hObj = HAMLETS.find((h) => h.id === officer.hamletId);
+      const hName = hObj ? hObj.name : officer.hamletName;
+      if (officer.hamletId === '9' && officer.hamletName === 'Thôn 9') {
+        return {
+          ...officer,
+          hamletName: 'Thôn Ea Nur',
+          position: officer.position ? officer.position.replace(/Thôn 9/g, 'Thôn Ea Nur') : 'Cảnh sát khu vực Thôn Ea Nur',
+          notes: officer.notes ? officer.notes.replace(/Thôn 9/g, 'Thôn Ea Nur') : ''
+        };
+      }
+      if (officer.hamletId === '10' && officer.hamletName === 'Thôn 10') {
+        return {
+          ...officer,
+          hamletName: 'Thôn Ea Tút',
+          position: officer.position ? officer.position.replace(/Thôn 10/g, 'Thôn Ea Tút') : 'Cán bộ phụ trách địa bàn Thôn Ea Tút',
+          notes: officer.notes ? officer.notes.replace(/Thôn 10/g, 'Thôn Ea Tút') : ''
+        };
+      }
+      if (officer.hamletId === '11' && officer.hamletName === 'Thôn 11') {
+        return {
+          ...officer,
+          hamletName: 'Thôn Cư Blang',
+          position: officer.position ? officer.position.replace(/Thôn 11/g, 'Thôn Cư Blang') : 'Cảnh sát khu vực Thôn Cư Blang',
+          notes: officer.notes ? officer.notes.replace(/Thôn 11/g, 'Thôn Cư Blang') : ''
+        };
+      }
+      if (officer.hamletId === '12' && officer.hamletName === 'Thôn 12') {
+        return {
+          ...officer,
+          hamletName: 'Thôn Tâng Mai',
+          position: officer.position ? officer.position.replace(/Thôn 12/g, 'Thôn Tâng Mai') : 'Cán bộ phụ trách địa bàn Thôn Tâng Mai',
+          notes: officer.notes ? officer.notes.replace(/Thôn 12/g, 'Thôn Tâng Mai') : ''
+        };
+      }
+      return {
+        ...officer,
+        hamletName: hName
+      };
+    });
+  },
+
+  async saveHamletOfficer(officer: Partial<HamletOfficer>): Promise<HamletOfficer> {
+    const list = await this.getHamletOfficers();
+    const hObj = HAMLETS.find((h) => h.id === officer.hamletId);
+    const resolvedName = hObj ? hObj.name : (officer.hamletName || `Thôn ${officer.hamletId || '1'}`);
+
+    if (officer.id) {
+      const index = list.findIndex((o) => o.id === officer.id);
+      if (index !== -1) {
+        list[index] = {
+          ...list[index],
+          ...officer,
+          hamletName: resolvedName
+        } as HamletOfficer;
+        setStorage(KEYS.OFFICERS, list);
+        return list[index];
+      }
+    }
+    const newOfficer: HamletOfficer = {
+      id: `off-${Date.now()}`,
+      hamletId: officer.hamletId || '1',
+      hamletName: resolvedName,
+      fullName: officer.fullName || 'Cán bộ Công an xã',
+      rank: officer.rank || 'Đại úy CAND',
+      position: officer.position || 'Cảnh sát khu vực',
+      phone: officer.phone || '0262 3876 113',
+      avatarUrl: officer.avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
+      notes: officer.notes || ''
+    };
+    const updated = [newOfficer, ...list];
+    setStorage(KEYS.OFFICERS, updated);
+    return newOfficer;
+  },
+
+  async deleteHamletOfficer(id: string): Promise<boolean> {
+    const list = await this.getHamletOfficers();
+    const updated = list.filter((o) => o.id !== id);
+    setStorage(KEYS.OFFICERS, updated);
+    return true;
   }
 };

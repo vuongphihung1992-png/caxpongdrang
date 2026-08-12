@@ -29,6 +29,7 @@ import { FaqAdmin } from './FaqAdmin';
 import { ContactAdmin } from './ContactAdmin';
 import { BannersAdmin } from './BannersAdmin';
 import { SettingsAdmin } from './SettingsAdmin';
+import { HamletOfficersAdmin } from './HamletOfficersAdmin';
 
 interface AdminDashboardProps {
   onExitAdmin: () => void;
@@ -121,6 +122,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExitAdmin }) =
       id: 'settings',
       label: 'Cài đặt Website',
       icon: <Settings className="w-4 h-4" />
+    },
+    {
+      id: 'officers',
+      label: 'Cán bộ 12 Thôn',
+      icon: <ShieldAlert className="w-4 h-4" />
     }
   ];
 
@@ -370,6 +376,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onExitAdmin }) =
 
         {/* Module 9: Cài đặt website */}
         {activeTab === 'settings' && <SettingsAdmin />}
+
+        {/* Module 10: Quản lý Cán bộ 12 Thôn */}
+        {activeTab === 'officers' && <HamletOfficersAdmin />}
       </main>
     </div>
   );
